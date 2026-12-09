@@ -528,6 +528,17 @@
                 <span class="material-symbols-outlined text-[22px]">screen_share</span>
               </button>
 
+              <!-- CU40/CU41: Exploración remota (signos con cámara y anotaciones) -->
+              <button
+                type="button"
+                (click)="exploracionAbierta.set(!exploracionAbierta())"
+                class="w-12 h-12 rounded-full flex items-center justify-center transition shadow-lg cursor-pointer"
+                [ngClass]="exploracionAbierta() ? 'bg-blue-600 text-white' : 'bg-slate-800/80 hover:bg-slate-700 text-white border border-white/20'"
+                title="Exploración remota: signos vitales y anotaciones"
+              >
+                <span class="material-symbols-outlined text-[22px]">monitor_heart</span>
+              </button>
+
               <!-- Acceso Rápido al Chat -->
               <button
                 type="button"
@@ -555,6 +566,10 @@
             </div>
 
           </div>
+
+          @if (exploracionAbierta() && consultaActiva()) {
+            <app-cu40-41-exploracion [stream]="webrtcService.streamRemoto()" [idCita]="+consultaActiva()!.idCita"></app-cu40-41-exploracion>
+          }
 
           <!-- TARJETAS DE SIGNOS VITALES -->
           <div class="bg-white rounded-3xl p-6 shadow-xs border border-slate-200/90">

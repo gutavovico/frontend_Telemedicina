@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy, signal, computed, inject, ViewChild, ElementRef, effect } from '@angular/core';
+import { ExploracionRemota } from '../../sprint5/sprint5-pages';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -85,7 +86,7 @@ export interface TeleconsultaDoctorItem {
 @Component({
   selector: 'app-consulta-virtual',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ExploracionRemota],
   templateUrl: './consulta-virtual.html',
   styleUrls: ['./consulta-virtual.css']
 })
@@ -278,6 +279,8 @@ export class ConsultaVirtualComponent implements OnInit, OnDestroy {
 
   // Teleconsulta activa seleccionada
   readonly consultaActiva = signal<TeleconsultaDoctorItem | null>(null);
+  /** CU40/CU41: panel de exploración remota sobre el video del paciente. */
+  readonly exploracionAbierta = signal(false);
 
   // Computed: Teleconsultas filtradas por término y pestaña
   readonly teleconsultasFiltradas = computed(() => {

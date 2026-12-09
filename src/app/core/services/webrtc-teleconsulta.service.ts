@@ -16,6 +16,13 @@ export interface WebrtcSenal {
 
 const WEBRTC_BROADCAST_CHANNEL = 'webrtc_teleconsulta_canal_v2';
 
+/** CU41: trazo de anotación; coordenadas normalizadas al tamaño del video. */
+export interface AnotacionTrazo {
+  tipo: 'inicio' | 'punto' | 'limpiar';
+  x?: number;
+  y?: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -33,6 +40,9 @@ export class WebrtcTeleconsultaService {
   readonly pantallaRemotaActiva = signal<boolean>(false);
   readonly conexionEstablecida = signal<boolean>(false);
   readonly consultaFinalizadaPorRemoto = signal<boolean>(false);
+  /** CU41: último mensaje de anotación recibido por el canal de datos WebRTC. */
+  readonly anotacionRemota = signal<AnotacionTrazo | null>(null);
+  private canalAnotaciones?: RTCDataChannel;
 
   private peerConnection?: RTCPeerConnection;
   private streamLocalActual?: MediaStream;
@@ -577,6 +587,14 @@ export class WebrtcTeleconsultaService {
 
     const pc = new RTCPeerConnection(this.iceServers);
     this.peerConnection = pc;
+    // CU41: canal negociado (id fijo) para que médico y paciente lo abran sin renegociar la sesión
+    try {
+      const canal = pc.createDataChannel('anotaciones', { negotiated: true, id: 7, ordered: true });
+      canal.onmessage = (ev) => {
+        try { this.anotacionRemota.set(JSON.parse(ev.data)); } catch {}
+      };
+      this.canalAnotaciones = canal;
+    } catch {}
 
     streamLocal.getTracks().forEach((track) => {
       pc.addTrack(track, streamLocal);
@@ -973,6 +991,8 @@ export class WebrtcTeleconsultaService {
   private cerrarPeerConnectionActual(): void {
     if (this.peerConnection) {
       try {
+        this.canalAnotaciones?.close();
+        this.canalAnotaciones = undefined;
         this.peerConnection.ontrack = null;
         this.peerConnection.onicecandidate = null;
         this.peerConnection.onconnectionstatechange = null;
@@ -981,6 +1001,13 @@ export class WebrtcTeleconsultaService {
       } catch {}
       this.peerConnection = undefined;
     }
+  }
+
+  /** CU41: envía un trazo normalizado (0..1) al otro extremo por WebRTC. Devuelve false si no hay canal abierto. */
+  enviarAnotacion(a: AnotacionTrazo): boolean {
+    if (this.canalAnotaciones?.readyState !== 'open') return false;
+    this.canalAnotaciones.send(JSON.stringify(a));
+    return true;
   }
 
   limpiarRemoto(): void {

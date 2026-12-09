@@ -1,4 +1,5 @@
-import { Component, ElementRef, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { Component, ElementRef, Input, OnChanges, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { WebrtcTeleconsultaService } from '../../core/services/webrtc-teleconsulta.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -64,7 +65,8 @@ export class RevisionIdentidad implements OnInit {
 /** CU40 + CU41 – Exploración en teleconsulta: signos por cámara (rPPG) y anotación de capturas. */
 @Component({ selector: 'app-cu40-41-exploracion', standalone: true, imports: [CommonModule, FormsModule], styles: [ESTILO + `.lienzo{position:relative;display:inline-block}.lienzo canvas{position:absolute;left:0;top:0}`], template: `
 <div class="s5"><h2>Exploración remota – cita #{{idCita}}</h2>
-<label>Cita <input type="number" [(ngModel)]="idCita"></label>
+<p *ngIf="!stream" class="err">Abra esta herramienta desde la teleconsulta activa: mide y anota sobre el video del paciente.</p>
+<p *ngIf="stream" class="ok">Video del paciente en vivo · {{enviando() ? 'los trazos se envían al paciente' : 'canal de anotaciones aún no conectado'}}</p>
 <div class="lienzo"><video #video autoplay muted playsinline width="640" height="480"></video>
 <canvas #dibujo width="640" height="480" (mousedown)="trazando=true;iniciar($event)" (mousemove)="trazar($event)" (mouseup)="trazando=false"></canvas></div>
 <div><button (click)="medir()" [disabled]="midiendo()">{{midiendo() ? 'Midiendo… ' + restante() + ' s' : 'Medir signos (20 s)'}}</button>
@@ -73,19 +75,24 @@ export class RevisionIdentidad implements OnInit {
 <input placeholder="Nota" [(ngModel)]="nota"></div>
 <p *ngIf="resultado() as r">FC: <b>{{r.lpm ?? '–'}} lpm</b> · FR: <b>{{r.rpm ?? '–'}} rpm</b> · calidad {{r.calidad}}
 <span class="err" *ngIf="r.mensaje"> – {{r.mensaje}}</span></p><p class="err">{{error()}}</p><p class="ok">{{info()}}</p></div>` })
-export class ExploracionRemota implements OnInit {
+export class ExploracionRemota implements OnInit, OnChanges {
   @ViewChild('video', { static: true }) video!: ElementRef<HTMLVideoElement>;
   @ViewChild('dibujo', { static: true }) dibujo!: ElementRef<HTMLCanvasElement>;
+  /** Stream remoto del paciente (WebRTC) que entrega la teleconsulta. */
+  @Input() stream: MediaStream | null = null;
+  @Input() idCita = 0;
   private api = inject(Sprint5Service);
-  idCita = 0; nota = ''; trazando = false;
+  private rtc = inject(WebrtcTeleconsultaService);
+  nota = ''; trazando = false; enviando = signal(false);
   midiendo = signal(false); restante = signal(0); resultado = signal<ResultadoRppg | null>(null); error = signal(''); info = signal('');
-  async ngOnInit() {
-    this.idCita = Number(new URLSearchParams(location.search).get('cita') ?? 0);
-    try { this.video.nativeElement.srcObject = await navigator.mediaDevices.getUserMedia({ video: true }); }
-    catch { this.error.set('No se pudo acceder a la cámara'); }
+  ngOnInit() {
+    if (!this.idCita) this.idCita = Number(new URLSearchParams(location.search).get('cita') ?? 0);
+    this.ngOnChanges();
   }
+  ngOnChanges() { if (this.video) this.video.nativeElement.srcObject = this.stream; }
   /** Promedia el RGB de la región de la frente (tercio central superior) a 30 fps durante 20 s. */
   medir() {
+    if (!this.stream) { this.error.set('No hay video del paciente'); return; }
     const fps = 30, total = fps * 20, rgb: number[][] = [];
     const c = document.createElement('canvas'); c.width = 64; c.height = 32; const ctx = c.getContext('2d', { willReadFrequently: true })!;
     const v = this.video.nativeElement; this.midiendo.set(true);
@@ -99,10 +106,15 @@ export class ExploracionRemota implements OnInit {
     }, 1000 / fps);
   }
   private pos(e: MouseEvent) { const r = this.dibujo.nativeElement.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
-  iniciar(e: MouseEvent) { const ctx = this.dibujo.nativeElement.getContext('2d')!; const [x, y] = this.pos(e); ctx.beginPath(); ctx.moveTo(x, y); }
+  private enviar(tipo: 'inicio' | 'punto' | 'limpiar', x = 0, y = 0) {
+    const c = this.dibujo.nativeElement;
+    this.enviando.set(this.rtc.enviarAnotacion({ tipo, x: x / c.width, y: y / c.height }));
+  }
+  iniciar(e: MouseEvent) { const ctx = this.dibujo.nativeElement.getContext('2d')!; const [x, y] = this.pos(e); ctx.beginPath(); ctx.moveTo(x, y);
+    this.enviar('inicio', x, y); }
   trazar(e: MouseEvent) { if (!this.trazando) return; const ctx = this.dibujo.nativeElement.getContext('2d')!; const [x, y] = this.pos(e);
-    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; ctx.lineTo(x, y); ctx.stroke(); }
-  limpiar() { const c = this.dibujo.nativeElement; c.getContext('2d')!.clearRect(0, 0, c.width, c.height); }
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; ctx.lineTo(x, y); ctx.stroke(); this.enviar('punto', x, y); }
+  limpiar() { const c = this.dibujo.nativeElement; c.getContext('2d')!.clearRect(0, 0, c.width, c.height); this.enviar('limpiar'); }
   guardarCaptura() {
     const c = document.createElement('canvas'); c.width = 640; c.height = 480; const ctx = c.getContext('2d')!;
     ctx.drawImage(this.video.nativeElement, 0, 0, 640, 480); ctx.drawImage(this.dibujo.nativeElement, 0, 0);
