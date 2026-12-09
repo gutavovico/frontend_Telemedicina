@@ -979,6 +979,63 @@ export const routes: Routes = [
     title: 'Hospital San Juan de Dios - Mi Documento',
   },
 
+  // CU37: Certificados Médicos
+  {
+    path: 'certificados',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/medical-records/certificates/pages/certificate-list/certificate-list.page').then(
+        (m) => m.CertificateListPage,
+      ),
+    title: 'Hospital San Juan de Dios - Certificados Médicos',
+  },
+  {
+    path: 'certificados/nuevo',
+    canActivate: [authGuard, panelGuard],
+    loadComponent: () =>
+      import('./features/medical-records/certificates/pages/certificate-form/certificate-form.page').then(
+        (m) => m.CertificateFormPage,
+      ),
+    title: 'Hospital San Juan de Dios - Emitir Certificado',
+  },
+  {
+    path: 'verificar-certificado/:folio',
+    loadComponent: () =>
+      import('./features/medical-records/certificates/pages/certificate-verify-public/certificate-verify-public.page').then(
+        (m) => m.CertificateVerifyPublicPage,
+      ),
+    title: 'Hospital San Juan de Dios - Verificar Certificado',
+  },
+
+  // CU38: Derivaciones / interconsultas
+  {
+    path: 'admin/derivaciones',
+    canActivate: [authGuard, panelGuard],
+    loadComponent: () =>
+      import('./features/appointments/referrals/pages/referral-list/referral-list.page').then(
+        (m) => m.ReferralListPage,
+      ),
+    title: 'Hospital San Juan de Dios - Derivaciones',
+  },
+  {
+    path: 'admin/derivaciones/nueva',
+    canActivate: [authGuard, panelGuard],
+    loadComponent: () =>
+      import('./features/appointments/referrals/pages/referral-form/referral-form.page').then(
+        (m) => m.ReferralFormPage,
+      ),
+    title: 'Hospital San Juan de Dios - Nueva Derivación',
+  },
+  {
+    path: 'mis-derivaciones',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/appointments/referrals/pages/referral-list/referral-list.page').then(
+        (m) => m.ReferralListPage,
+      ),
+    title: 'Hospital San Juan de Dios - Mis Derivaciones',
+  },
+
   // CU10: Órdenes de Laboratorio
   {
     path: 'ordenes-laboratorio',

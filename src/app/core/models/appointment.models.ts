@@ -30,6 +30,7 @@ export interface CitaCreateRequest {
   estado?: string;
   tipo_consulta?: string;
   notas?: string | null;
+  id_derivacion?: number | null;
 }
 
 export interface CitaUpdateRequest {

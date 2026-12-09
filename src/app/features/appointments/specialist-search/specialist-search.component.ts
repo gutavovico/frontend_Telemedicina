@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { SpecialistSearchService } from './services/specialist-search.service';
 import {
   EspecialidadItem,
@@ -19,6 +19,9 @@ import {
 export class SpecialistSearchComponent implements OnInit {
   private readonly fb: FormBuilder;
   private readonly searchService: SpecialistSearchService;
+  private readonly route = inject(ActivatedRoute);
+  readonly derivacionId = signal<number | null>(null);
+  readonly especialidadFiltro = signal<number | null>(null);
 
   readonly searchForm: FormGroup;
   readonly loading = signal<boolean>(false);
@@ -46,6 +49,12 @@ export class SpecialistSearchComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    const qp = this.route.snapshot.queryParamMap;
+    const deriv = qp.get('derivacion');
+    const esp = qp.get('especialidad') || qp.get('especialidad_id');
+    if (deriv) this.derivacionId.set(Number(deriv));
+    if (esp) this.especialidadFiltro.set(Number(esp));
+
     // Por defecto hoy y 7 días adelante
     const hoy = new Date();
     const hoyStr = hoy.toISOString().split('T')[0];
@@ -55,6 +64,7 @@ export class SpecialistSearchComponent implements OnInit {
     this.searchForm.patchValue({
       fecha_inicio: hoyStr,
       fecha_fin: enSieteDiasStr,
+      especialidad_id: this.especialidadFiltro() ?? '',
     });
 
     this.searchService.listarEspecialidades().subscribe({

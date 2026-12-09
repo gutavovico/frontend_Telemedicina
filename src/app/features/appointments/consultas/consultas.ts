@@ -1,7 +1,7 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+﻿import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Header } from '../../../shared/components/header/header';
 import { AppointmentService } from '../../../core/services/appointment.service';
 import { PatientService } from '../../../core/services/patient.service';
@@ -26,6 +26,8 @@ export class ConsultasComponent implements OnInit {
   readonly medicoService = inject(MedicoService);
   readonly authService = inject(AuthService);
   readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  readonly derivacionContexto = signal<number | null>(null);
   private readonly fb = inject(FormBuilder);
 
   // Estados reactivos con Signals
@@ -52,7 +54,7 @@ export class ConsultasComponent implements OnInit {
   });
 
 
-  // Paginación
+  // PaginaciÃ³n
   readonly currentPage = signal<number>(1);
   readonly pageSize = signal<number>(10);
 
@@ -181,6 +183,10 @@ export class ConsultasComponent implements OnInit {
   }
 
   initForm(): void {
+    const qp = this.route.snapshot.queryParamMap;
+    const deriv = qp.get('derivacion');
+    const esp = qp.get('especialidad');
+    if (deriv) this.derivacionContexto.set(Number(deriv));
     const today = new Date().toISOString().split('T')[0];
     this.appointmentForm = this.fb.group({
       id_paciente: ['', [Validators.required]],
@@ -189,7 +195,8 @@ export class ConsultasComponent implements OnInit {
       hora_inicio: ['09:30', [Validators.required]],
       motivo: ['Consulta General'],
       estado: ['CONFIRMADA'],
-      tipo_consulta: ['PRESENCIAL']
+      tipo_consulta: ['PRESENCIAL'],
+      id_derivacion: [this.derivacionContexto()]
     });
     this.newPatientForm = this.fb.group({
       nombres: ['', [Validators.required, Validators.minLength(2)]],
@@ -238,7 +245,7 @@ export class ConsultasComponent implements OnInit {
       error: () => this.cargarPacientesDemo()
     });
 
-    // 3. Cargar lista de médicos para el dropdown
+    // 3. Cargar lista de mÃ©dicos para el dropdown
     this.medicoService.listarMedicos({ limit: 100 }).subscribe({
       next: (res) => {
         if (res.items && res.items.length > 0) {
@@ -270,7 +277,7 @@ export class ConsultasComponent implements OnInit {
       {
         id_paciente: 2,
         nombres: 'Juan',
-        apellidos: 'Gómez',
+        apellidos: 'GÃ³mez',
         ci: '451-88-9',
         complemento: '',
         fecha_nacimiento: '1985-08-20',
@@ -284,7 +291,7 @@ export class ConsultasComponent implements OnInit {
       {
         id_paciente: 3,
         nombres: 'Carlos',
-        apellidos: 'Méndez',
+        apellidos: 'MÃ©ndez',
         ci: '672-33-4',
         complemento: '',
         fecha_nacimiento: '1992-11-15',
@@ -304,8 +311,8 @@ export class ConsultasComponent implements OnInit {
         id_medico: 1,
         id_usuario: 1,
         matricula_profesional: 'MAT-00001',
-        descripcion_profesional: 'Especialista en cardiología clínica',
-        experiencia: '10 años en cardiología',
+        descripcion_profesional: 'Especialista en cardiologÃ­a clÃ­nica',
+        experiencia: '10 aÃ±os en cardiologÃ­a',
         estado: 'activo',
         fecha_registro: new Date().toISOString(),
         usuario: {
@@ -318,7 +325,7 @@ export class ConsultasComponent implements OnInit {
         especialidades: [
           {
             id_especialidad: 1,
-            nombre: 'Cardiología',
+            nombre: 'CardiologÃ­a',
             es_principal: true
           }
         ]
@@ -327,8 +334,8 @@ export class ConsultasComponent implements OnInit {
         id_medico: 2,
         id_usuario: 2,
         matricula_profesional: 'MAT-00002',
-        descripcion_profesional: 'Médico general y atención primaria',
-        experiencia: '8 años en medicina general',
+        descripcion_profesional: 'MÃ©dico general y atenciÃ³n primaria',
+        experiencia: '8 aÃ±os en medicina general',
         estado: 'activo',
         fecha_registro: new Date().toISOString(),
         usuario: {
@@ -351,7 +358,7 @@ export class ConsultasComponent implements OnInit {
         id_usuario: 3,
         matricula_profesional: 'MAT-00003',
         descripcion_profesional: 'Pediatra especialista',
-        experiencia: '6 años en pediatría',
+        experiencia: '6 aÃ±os en pediatrÃ­a',
         estado: 'activo',
         fecha_registro: new Date().toISOString(),
         usuario: {
@@ -364,7 +371,7 @@ export class ConsultasComponent implements OnInit {
         especialidades: [
           {
             id_especialidad: 3,
-            nombre: 'Pediatría',
+            nombre: 'PediatrÃ­a',
             es_principal: true
           }
         ]
@@ -382,14 +389,14 @@ export class ConsultasComponent implements OnInit {
         fecha_cita: '2024-10-15',
         hora_inicio: '09:30',
         hora_fin: '10:00',
-        motivo: 'Control cardiológico anual',
+        motivo: 'Control cardiolÃ³gico anual',
         estado: 'CONFIRMADA',
         tipo_consulta: 'TELEMEDICINA',
         paciente_nombre: 'Maria Rodriguez',
         paciente_ci: 'ID: 982-11-2',
         paciente_iniciales: 'MR',
         medico_nombre: 'Dr. Carlos Mendoza',
-        especialidad_nombre: 'Cardiología',
+        especialidad_nombre: 'CardiologÃ­a',
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString()
       },
@@ -401,10 +408,10 @@ export class ConsultasComponent implements OnInit {
         fecha_cita: '2024-10-15',
         hora_inicio: '11:00',
         hora_fin: '11:30',
-        motivo: 'Evaluación de síntomas gripales',
+        motivo: 'EvaluaciÃ³n de sÃ­ntomas gripales',
         estado: 'PENDIENTE',
         tipo_consulta: 'TELEMEDICINA',
-        paciente_nombre: 'Juan Gómez',
+        paciente_nombre: 'Juan GÃ³mez',
         paciente_ci: 'ID: 451-88-9',
         paciente_iniciales: 'JG',
         medico_nombre: 'Dra. Ana Silva',
@@ -443,7 +450,7 @@ export class ConsultasComponent implements OnInit {
     this.selectedStatusFilter.set('TODOS');
   }
 
-  // EDICIÓN EN TIEMPO REAL
+  // EDICIÃ“N EN TIEMPO REAL
   iniciarEdicion(cita: Cita): void {
     this.isEditing.set(true);
     this.editingCitaId.set(cita.id_cita);
@@ -451,7 +458,7 @@ export class ConsultasComponent implements OnInit {
     this.selectedSlot.set(cita.hora_inicio);
       this.tipoConsulta.set(cita.tipo_consulta || 'PRESENCIAL');
 
-    // Asegurar que el paciente de la cita esté en la lista para que el <select> lo muestre
+    // Asegurar que el paciente de la cita estÃ© en la lista para que el <select> lo muestre
     const pId = Number(cita.id_paciente);
     const mId = Number(cita.id_medico);
 
@@ -474,7 +481,7 @@ export class ConsultasComponent implements OnInit {
       this.pacientesList.update(prev => [demoP, ...prev]);
     }
 
-    // Asegurar que el médico esté en la lista
+    // Asegurar que el mÃ©dico estÃ© en la lista
     const existeMedico = this.medicosList().some(m => m.id_medico === mId);
     if (!existeMedico && cita.medico_nombre) {
       const mParts = cita.medico_nombre.replace('Dr(a). ', '').replace('Dr. ', '').replace('Dra. ', '').split(' ');
@@ -509,7 +516,7 @@ export class ConsultasComponent implements OnInit {
       id_medico: mId,
       fecha_cita: cita.fecha_cita,
       hora_inicio: cita.hora_inicio,
-      motivo: cita.motivo || 'Consulta Médica',
+      motivo: cita.motivo || 'Consulta MÃ©dica',
       estado: cita.estado,
       tipo_consulta: cita.tipo_consulta || 'TELEMEDICINA'
     });
@@ -562,7 +569,7 @@ export class ConsultasComponent implements OnInit {
           this.guardarCitaParaPaciente(newPatient.id_paciente);
         },
         error: () => {
-          // Fallback: crear paciente en memoria si el backend está offline
+          // Fallback: crear paciente en memoria si el backend estÃ¡ offline
           const idLocal = Date.now();
           const pacienteLocal: Paciente = {
             id_paciente: idLocal,
@@ -604,7 +611,7 @@ export class ConsultasComponent implements OnInit {
       : (this.isNewPatient() ? `ID: ${npData.ci}` : 'ID: S/N');
     const nombreMedico = medicoSeleccionado?.usuario
       ? `Dr(a). ${medicoSeleccionado.usuario.nombres} ${medicoSeleccionado.usuario.apellidos}`.trim()
-      : (medicoSeleccionado ? `Médico #${mId}` : 'Dr. Médico Especialista');
+      : (medicoSeleccionado ? `MÃ©dico #${mId}` : 'Dr. MÃ©dico Especialista');
     const espMedico = medicoSeleccionado?.especialidades?.[0]?.nombre || 'Medicina General';
     
     // Iniciales
@@ -625,7 +632,7 @@ export class ConsultasComponent implements OnInit {
 
       this.appointmentService.actualizarCita(citaId, updateData).subscribe({
         next: () => {
-          this.mostrarAlerta('success', '¡Cita actualizada exitosamente en tiempo real!');
+          this.mostrarAlerta('success', 'Â¡Cita actualizada exitosamente en tiempo real!');
           this.cancelarEdicion();
         },
         error: () => {
@@ -641,7 +648,7 @@ export class ConsultasComponent implements OnInit {
               especialidad_nombre: espMedico
             } as Cita : c)
           );
-          this.mostrarAlerta('success', '¡Cita actualizada exitosamente!');
+          this.mostrarAlerta('success', 'Â¡Cita actualizada exitosamente!');
           this.cancelarEdicion();
         }
       });
@@ -654,16 +661,17 @@ export class ConsultasComponent implements OnInit {
         hora_inicio: formValues.hora_inicio,
         motivo: formValues.motivo,
         estado: formValues.estado || 'CONFIRMADA',
-        tipo_consulta: formValues.tipo_consulta || 'TELEMEDICINA'
+        tipo_consulta: formValues.tipo_consulta || 'TELEMEDICINA',
+        id_derivacion: formValues.id_derivacion ? Number(formValues.id_derivacion) : (this.derivacionContexto() ?? null)
       };
 
       this.appointmentService.crearCita(createData).subscribe({
         next: () => {
-          this.mostrarAlerta('success', '¡Cita confirmada y agregada automáticamente a la tabla!');
+          this.mostrarAlerta('success', 'Â¡Cita confirmada y agregada automÃ¡ticamente a la tabla!');
           this.cancelarEdicion();
         },
         error: () => {
-          // Fallback en memoria si el backend está offline
+          // Fallback en memoria si el backend estÃ¡ offline
           const idSimulado = Date.now();
           const demoNueva: Cita = {
             id_cita: idSimulado,
@@ -683,14 +691,14 @@ export class ConsultasComponent implements OnInit {
             updated_at: new Date().toISOString()
           };
           this.appointmentService.citas.update(prev => [demoNueva, ...prev]);
-          this.mostrarAlerta('success', '¡Cita agendada y añadida automáticamente a la tabla!');
+          this.mostrarAlerta('success', 'Â¡Cita agendada y aÃ±adida automÃ¡ticamente a la tabla!');
           this.cancelarEdicion();
         }
       });
     }
   }
 
-  // ELIMINACIÓN DINÁMICA
+  // ELIMINACIÃ“N DINÃMICA
   solicitarEliminar(cita: Cita): void {
     this.citaToDelete.set(cita);
     this.showDeleteModal.set(true);
@@ -707,19 +715,19 @@ export class ConsultasComponent implements OnInit {
 
     this.appointmentService.eliminarCita(cita.id_cita).subscribe({
       next: () => {
-        this.mostrarAlerta('success', `La cita de ${cita.paciente_nombre} ha sido eliminada instantáneamente.`);
+        this.mostrarAlerta('success', `La cita de ${cita.paciente_nombre} ha sido eliminada instantÃ¡neamente.`);
         this.cerrarModalEliminar();
       },
       error: () => {
-        // Fallback en memoria si la BD está offline
+        // Fallback en memoria si la BD estÃ¡ offline
         this.appointmentService.citas.update(prev => prev.filter(c => c.id_cita !== cita.id_cita));
-        this.mostrarAlerta('success', `La cita de ${cita.paciente_nombre} ha sido eliminada dinámicamente.`);
+        this.mostrarAlerta('success', `La cita de ${cita.paciente_nombre} ha sido eliminada dinÃ¡micamente.`);
         this.cerrarModalEliminar();
       }
     });
   }
 
-  // GESTIÓN DEL CHAT FLOTANTE CU15
+  // GESTIÃ“N DEL CHAT FLOTANTE CU15
   abrirChat(cita: Cita): void {
     this.abrirChatCita(cita);
   }
@@ -776,3 +784,4 @@ export class ConsultasComponent implements OnInit {
 }
 
 export { ConsultasComponent as Appointments };
+
