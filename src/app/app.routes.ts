@@ -418,6 +418,50 @@ export const routes: Routes = [
           ),
         title: 'Hospital San Juan de Dios - Documentos Clínicos',
       },
+
+      // CU37: Certificados Médicos (bajo /admin para mantener sidebar izquierdo)
+      {
+        path: 'certificados',
+        loadComponent: () =>
+          import('./features/medical-records/certificates/pages/certificate-list/certificate-list.page').then(
+            (m) => m.CertificateListPage,
+          ),
+        title: 'Hospital San Juan de Dios - Certificados Médicos',
+      },
+      {
+        path: 'certificados/nuevo',
+        loadComponent: () =>
+          import('./features/medical-records/certificates/pages/certificate-form/certificate-form.page').then(
+            (m) => m.CertificateFormPage,
+          ),
+        title: 'Hospital San Juan de Dios - Emitir Certificado',
+      },
+
+      // CU38: Derivaciones (bajo /admin para mantener sidebar izquierdo)
+      {
+        path: 'derivaciones',
+        loadComponent: () =>
+          import('./features/appointments/referrals/pages/referral-list/referral-list.page').then(
+            (m) => m.ReferralListPage,
+          ),
+        title: 'Hospital San Juan de Dios - Derivaciones',
+      },
+      {
+        path: 'derivaciones/nueva',
+        loadComponent: () =>
+          import('./features/appointments/referrals/pages/referral-form/referral-form.page').then(
+            (m) => m.ReferralFormPage,
+          ),
+        title: 'Hospital San Juan de Dios - Nueva Derivación',
+      },
+      {
+        path: 'mis-derivaciones',
+        loadComponent: () =>
+          import('./features/appointments/referrals/pages/referral-list/referral-list.page').then(
+            (m) => m.ReferralListPage,
+          ),
+        title: 'Hospital San Juan de Dios - Mis Derivaciones',
+      },
       {
         path: 'documentos/:id',
         canActivate: [staffGuard],
@@ -979,7 +1023,7 @@ export const routes: Routes = [
     title: 'Hospital San Juan de Dios - Mi Documento',
   },
 
-  // CU37: Certificados Médicos
+  // CU37: Certificados Médicos (rutas top-level para paciente; staff usa /admin/certificados con menú lateral)
   {
     path: 'certificados',
     canActivate: [authGuard],
@@ -1007,25 +1051,7 @@ export const routes: Routes = [
     title: 'Hospital San Juan de Dios - Verificar Certificado',
   },
 
-  // CU38: Derivaciones / interconsultas
-  {
-    path: 'admin/derivaciones',
-    canActivate: [authGuard, panelGuard],
-    loadComponent: () =>
-      import('./features/appointments/referrals/pages/referral-list/referral-list.page').then(
-        (m) => m.ReferralListPage,
-      ),
-    title: 'Hospital San Juan de Dios - Derivaciones',
-  },
-  {
-    path: 'admin/derivaciones/nueva',
-    canActivate: [authGuard, panelGuard],
-    loadComponent: () =>
-      import('./features/appointments/referrals/pages/referral-form/referral-form.page').then(
-        (m) => m.ReferralFormPage,
-      ),
-    title: 'Hospital San Juan de Dios - Nueva Derivación',
-  },
+  // CU38: Derivaciones / interconsultas (ruta top-level para paciente; staff usa /admin/mis-derivaciones con menú lateral)
   {
     path: 'mis-derivaciones',
     canActivate: [authGuard],

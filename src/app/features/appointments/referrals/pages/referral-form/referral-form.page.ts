@@ -2,16 +2,16 @@
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { ReferralsService } from '../../services/referrals.service';
 import { Header } from '../../../../../shared/components/header/header';
 import { Footer } from '../../../../../shared/components/footer/footer';
-import { ReferralsService } from '../../services/referrals.service';
 
 @Component({
   selector: 'app-referral-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, Header, Footer],
+  imports: [CommonModule, Header, Footer, FormsModule, RouterModule],
   template: `
-  <app-header></app-header>
+  <app-header *ngIf="!embedded()"></app-header>
   <main class="min-h-[calc(100vh-140px)] bg-[#F0F5FB] py-8 px-4">
     <div class="max-w-3xl mx-auto bg-white rounded-2xl border border-[#E8EDF4] p-6 space-y-4">
       <div class="flex items-center justify-between gap-3">
@@ -49,12 +49,13 @@ import { ReferralsService } from '../../services/referrals.service';
       </form>
     </div>
   </main>
-  <app-footer></app-footer>`
+  <app-footer *ngIf="!embedded()"></app-footer>`
 })
 export class ReferralFormPage {
   private readonly service = inject(ReferralsService);
   private readonly router = inject(Router);
   readonly saving = signal(false);
+  readonly embedded = signal(this.router.url.startsWith('/admin'));
   readonly error = signal<string | null>(null);
   form: any = { id_consulta_origen: null, id_especialidad_destino: null, id_medico_destino: null, prioridad: 'MEDIA', motivo_clinico: '', resumen_hce: '' };
 

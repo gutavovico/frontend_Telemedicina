@@ -26,11 +26,11 @@ import { CertificadoValidacionPublica } from '../../models/certificate.models';
         </div>
         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
           <div class="p-3 bg-[#F0F5FB] rounded-xl"><dt class="text-xs text-gray-500">Folio</dt><dd class="font-mono font-semibold">{{r.folio}}</dd></div>
-          <div class="p-3 bg-[#F0F5FB] rounded-xl"><dt class="text-xs text-gray-500">Entidad</dt><dd class="font-semibold">{{r.entidad || '—'}}</dd></div>
-          <div class="p-3 bg-[#F0F5FB] rounded-xl"><dt class="text-xs text-gray-500">Médico</dt><dd class="font-semibold">{{r.medico_nombre || '—'}}</dd></div>
-          <div class="p-3 bg-[#F0F5FB] rounded-xl"><dt class="text-xs text-gray-500">Matrícula</dt><dd class="font-semibold">{{r.matricula_profesional || '—'}}</dd></div>
-          <div class="p-3 bg-[#F0F5FB] rounded-xl"><dt class="text-xs text-gray-500">Paciente</dt><dd class="font-semibold">{{r.paciente_enmascarado || '—'}}</dd></div>
-          <div class="p-3 bg-[#F0F5FB] rounded-xl"><dt class="text-xs text-gray-500">Periodo reposo</dt><dd class="font-semibold">{{r.fecha_inicio_reposo || '—'}} al {{r.fecha_fin_reposo || '—'}}</dd></div>
+          <div class="p-3 bg-[#F0F5FB] rounded-xl"><dt class="text-xs text-gray-500">Entidad</dt><dd class="font-semibold">{{r.entidad || 'No especificada'}}</dd></div>
+          <div class="p-3 bg-[#F0F5FB] rounded-xl"><dt class="text-xs text-gray-500">Médico</dt><dd class="font-semibold">{{r.nombre_medico || r.medico_nombre || 'No especificado'}}</dd></div>
+          <div class="p-3 bg-[#F0F5FB] rounded-xl"><dt class="text-xs text-gray-500">Matrícula</dt><dd class="font-semibold">{{r.matricula_profesional || 'No especificada'}}</dd></div>
+          <div class="p-3 bg-[#F0F5FB] rounded-xl"><dt class="text-xs text-gray-500">Paciente</dt><dd class="font-semibold">{{r.paciente_enmascarado || '-'}}</dd></div>
+          <div class="p-3 bg-[#F0F5FB] rounded-xl"><dt class="text-xs text-gray-500">Periodo reposo</dt><dd class="font-semibold">{{(r.fecha_inicio || r.fecha_inicio_reposo) || '-'}} al {{(r.fecha_fin || r.fecha_fin_reposo) || '-'}}</dd></div>
         </dl>
       </div>
     </div>

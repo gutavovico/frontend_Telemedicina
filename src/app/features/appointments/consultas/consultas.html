@@ -23,12 +23,12 @@
       </div>
     }
 
-    <!-- ENCABEZADO DE SECCIÃ“N -->
+    <!-- ENCABEZADO DE SECCIÓN -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h1 class="text-2xl sm:text-3xl font-bold text-[#1e293b] tracking-tight">GestiÃ³n de Consultas</h1>
+        <h1 class="text-2xl sm:text-3xl font-bold text-[#1e293b] tracking-tight">Gestión de Consultas</h1>
         <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1">
-          Administre el calendario de citas mÃ©dicas y disponibilidad de especialistas.
+          Administre el calendario de citas médicas y disponibilidad de especialistas.
         </p>
       </div>
 
@@ -86,7 +86,7 @@
         </div>
       </div>
     </div>
-    <!-- BARRA DE B BÃšSQUEDA Y FILTROS RÃPIDOS -->
+    <!-- BARRA DE B BÚSQUEDA Y FILTROS RÁPIDOS -->
     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
       <!-- Buscador Inteligente -->
       <div class="relative flex-1">
@@ -97,7 +97,7 @@
           type="text"
           [value]="searchTerm()"
           (input)="onSearchChange($event)"
-          placeholder="Buscar paciente o mÃ©dico..."
+          placeholder="Buscar paciente o médico..."
           class="w-full bg-white border border-slate-200 pl-11 pr-4 py-2.5 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all shadow-xs"
         />
         @if (searchTerm()) {
@@ -141,7 +141,7 @@
     <!-- GRID PRINCIPAL: TABLA (IZQUIERDA) + FORMULARIO (DERECHA) -->
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
 
-      <!-- TABLA DE CITAS MÃ‰DICAS -->
+      <!-- TABLA DE CITAS MÉDICAS -->
       <div class="xl:col-span-12 bg-white border border-[#E8EDF4] rounded-2xl shadow-xs overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
@@ -204,7 +204,7 @@
                     }
                   </td>
 
-                  <!-- Acciones: Chatear (CU15) + Editar en Tiempo Real + Eliminar DinÃ¡mico -->
+                  <!-- Acciones: Chatear (CU15) + Editar en Tiempo Real + Eliminar Dinámico -->
                   <td class="py-4 px-4 text-center">
                     <div class="flex items-center justify-center gap-1.5">
                       <button
@@ -227,7 +227,7 @@
                         type="button"
                         (click)="solicitarEliminar(cita)"
                         class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
-                        title="Eliminar cita dinÃ¡micamente"
+                        title="Eliminar cita dinámicamente"
                       >
                         <span class="material-symbols-outlined text-[18px]">delete</span>
                       </button>
@@ -430,7 +430,7 @@
     </div>
   </main>
 
-  <!-- MODAL DE CONFIRMACIÃ“N DE ELIMINACIÃ“N -->
+  <!-- MODAL DE CONFIRMACIÓN DE ELIMINACIÓN -->
   @if (showDeleteModal()) {
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 animate-fadeIn">
       <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 space-y-4 animate-scaleUp">
@@ -439,13 +439,13 @@
             <span class="material-symbols-outlined text-[24px]">delete_forever</span>
           </div>
           <div>
-            <h3 class="font-bold text-base text-slate-900">Â¿Eliminar cita mÃ©dica?</h3>
-            <p class="text-xs text-slate-500">Esta acciÃ³n no se puede deshacer.</p>
+            <h3 class="font-bold text-base text-slate-900">¿Eliminar cita médica?</h3>
+            <p class="text-xs text-slate-500">Esta acción no se puede deshacer.</p>
           </div>
         </div>
 
         <p class="text-xs sm:text-sm text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100">
-          Â¿EstÃ¡s seguro de que deseas eliminar permanentemente la cita de
+          ¿Estás seguro de que deseas eliminar permanentemente la cita de
           <strong class="text-slate-900">{{ citaToDelete()?.paciente_nombre }}</strong>
           para el <strong class="text-slate-900">{{ formatearFechaDisplay(citaToDelete()?.fecha_cita || '') }}</strong>?
         </p>
@@ -463,7 +463,7 @@
             (click)="confirmarEliminar()"
             class="py-2 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold shadow-xs cursor-pointer active:scale-95"
           >
-            SÃ­, eliminar
+            Sí, eliminar
           </button>
         </div>
       </div>

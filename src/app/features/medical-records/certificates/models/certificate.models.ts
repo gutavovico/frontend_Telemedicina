@@ -39,8 +39,11 @@ export interface CertificadoValidacionPublica {
   fecha_emision?: string | null;
   fecha_inicio_reposo?: string | null;
   fecha_fin_reposo?: string | null;
+  fecha_inicio?: string | null;
+  fecha_fin?: string | null;
   entidad?: string | null;
   medico_nombre?: string | null;
+  nombre_medico?: string | null;
   matricula_profesional?: string | null;
   paciente_enmascarado?: string | null;
   mensaje?: string | null;

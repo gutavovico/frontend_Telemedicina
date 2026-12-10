@@ -1,19 +1,19 @@
 ﻿import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
-import { Header } from '../../../../../shared/components/header/header';
-import { Footer } from '../../../../../shared/components/footer/footer';
+import { Router, RouterModule } from '@angular/router';
 import { CertificatesService } from '../../services/certificates.service';
 import { CertificadoMedico } from '../../models/certificate.models';
 import { AuthService } from '../../../../../core/services/auth.service';
+import { Header } from '../../../../../shared/components/header/header';
+import { Footer } from '../../../../../shared/components/footer/footer';
 
 @Component({
   selector: 'app-certificate-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, Header, Footer],
+  imports: [CommonModule, Header, Footer, FormsModule, RouterModule],
   template: `
-  <app-header></app-header>
+  <app-header *ngIf="!embedded()"></app-header>
   <main class="min-h-[calc(100vh-140px)] bg-[#F0F5FB] py-8 px-4">
     <div class="max-w-6xl mx-auto space-y-4">
       <div class="bg-white p-6 rounded-2xl border border-[#E8EDF4] flex flex-col md:flex-row md:items-center md:justify-between gap-3">
@@ -21,7 +21,7 @@ import { AuthService } from '../../../../../core/services/auth.service';
           <h1 class="text-2xl font-bold text-[#293954]">{{ isPaciente() ? 'Mis Certificados Médicos' : 'Certificados Médicos' }}</h1>
           <p class="text-sm text-gray-500">Emisión, consulta y descarga de certificados digitales.</p>
         </div>
-        <a *ngIf="canEmit()" routerLink="/certificados/nuevo" class="px-4 py-2 rounded-xl bg-[#049CAB] text-white text-sm font-semibold">Nuevo certificado</a>
+        <a *ngIf="canEmit()" routerLink="/admin/certificados/nuevo" class="px-4 py-2 rounded-xl bg-[#049CAB] text-white text-sm font-semibold">Nuevo certificado</a>
       </div>
       <div *ngIf="feedback()" class="p-3 rounded-xl text-sm" [class.bg-emerald-50]="ok()" [class.text-emerald-700]="ok()" [class.bg-rose-50]="!ok()" [class.text-rose-700]="!ok()">{{feedback()}}</div>
       <div class="bg-white rounded-2xl border border-[#E8EDF4] overflow-auto">
@@ -38,6 +38,7 @@ import { AuthService } from '../../../../../core/services/auth.service';
               <td class="p-3">{{c.fecha_inicio_reposo}} al {{c.fecha_fin_reposo}} ({{c.dias_reposo}}d)</td>
               <td class="p-3"><span class="px-2 py-1 rounded-full text-xs font-bold" [class.bg-emerald-50]="c.estado==='VIGENTE'" [class.text-emerald-700]="c.estado==='VIGENTE'" [class.bg-rose-50]="c.estado!=='VIGENTE'" [class.text-rose-700]="c.estado!=='VIGENTE'">{{c.estado}}</span></td>
               <td class="p-3 flex gap-2 flex-wrap">
+                <a [href]="verifyUrl(c)" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100">Verificar</a>
                 <button (click)="descargar(c)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200">PDF</button>
                 <button *ngIf="canEmit() && c.estado==='VIGENTE'" (click)="anular(c)" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100">Anular</button>
               </td>
@@ -49,18 +50,20 @@ import { AuthService } from '../../../../../core/services/auth.service';
       </div>
     </div>
   </main>
-  <app-footer></app-footer>
+  <app-footer *ngIf="!embedded()"></app-footer>
   `
 })
 export class CertificateListPage implements OnInit {
   private readonly service = inject(CertificatesService);
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   readonly items = signal<CertificadoMedico[]>([]);
   readonly loading = signal(false);
+  readonly embedded = signal(false);
   readonly feedback = signal<string | null>(null);
   readonly ok = signal(true);
 
-  ngOnInit(): void { this.cargar(); }
+  ngOnInit(): void { this.embedded.set(this.router.url.startsWith('/admin')); this.cargar(); }
   isPaciente(): boolean { return ((this.auth.currentUser() as any)?.role || (this.auth.currentUser() as any)?.rol) === 'PACIENTE'; }
   canEmit(): boolean { return (((this.auth.currentUser() as any)?.role || (this.auth.currentUser() as any)?.rol) === 'MEDICO' || ((this.auth.currentUser() as any)?.role || (this.auth.currentUser() as any)?.rol) === 'ADMIN'); }
 
@@ -90,5 +93,9 @@ export class CertificateListPage implements OnInit {
       next: () => { this.ok.set(true); this.feedback.set('Certificado anulado.'); this.cargar(); },
       error: (e) => { this.ok.set(false); this.feedback.set(e?.error?.detail || 'No se pudo anular.'); }
     });
+  }
+
+  verifyUrl(c: CertificadoMedico): string {
+    return `${window.location.origin}/verificar-certificado/${encodeURIComponent(c.folio)}`;
   }
 }

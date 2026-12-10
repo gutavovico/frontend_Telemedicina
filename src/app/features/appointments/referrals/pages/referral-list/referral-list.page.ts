@@ -2,18 +2,18 @@
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { Header } from '../../../../../shared/components/header/header';
-import { Footer } from '../../../../../shared/components/footer/footer';
 import { ReferralsService } from '../../services/referrals.service';
 import { DerivacionMedica } from '../../models/referral.models';
 import { AuthService } from '../../../../../core/services/auth.service';
+import { Header } from '../../../../../shared/components/header/header';
+import { Footer } from '../../../../../shared/components/footer/footer';
 
 @Component({
   selector: 'app-referral-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, Header, Footer],
+  imports: [CommonModule, Header, Footer, RouterModule, FormsModule],
   template: `
-  <app-header></app-header>
+  <app-header *ngIf="!embedded()"></app-header>
   <main class="min-h-[calc(100vh-140px)] bg-[#F0F5FB] py-8 px-4">
     <div class="max-w-6xl mx-auto space-y-4">
       <div class="bg-white p-6 rounded-2xl border border-[#E8EDF4] flex flex-col md:flex-row md:items-center md:justify-between gap-3">
@@ -52,7 +52,7 @@ import { AuthService } from '../../../../../core/services/auth.service';
       </div>
     </div>
   </main>
-  <app-footer></app-footer>`
+  <app-footer *ngIf="!embedded()"></app-footer>`
 })
 export class ReferralListPage implements OnInit {
   private readonly service = inject(ReferralsService);
@@ -60,11 +60,12 @@ export class ReferralListPage implements OnInit {
   private readonly router = inject(Router);
   readonly items = signal<DerivacionMedica[]>([]);
   readonly loading = signal(false);
+  readonly embedded = signal(false);
   readonly feedback = signal<string | null>(null);
   readonly ok = signal(true);
 
-  ngOnInit(): void { this.cargar(); }
-  isPaciente(): boolean { return (this.auth.currentUser() as any)?.role || (this.auth.currentUser() as any)?.rol === 'PACIENTE'; }
+  ngOnInit(): void { this.embedded.set(this.router.url.startsWith('/admin')); this.cargar(); }
+  isPaciente(): boolean { const r = (this.auth.currentUser() as any)?.role || (this.auth.currentUser() as any)?.rol; return r === 'PACIENTE'; }
   canCreate(): boolean { const r = (this.auth.currentUser() as any)?.role || (this.auth.currentUser() as any)?.rol; return r === 'MEDICO' || r === 'ADMIN'; }
   canAtender(d: DerivacionMedica): boolean {
     const r = (this.auth.currentUser() as any)?.role || (this.auth.currentUser() as any)?.rol;
